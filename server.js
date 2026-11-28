@@ -2,9 +2,17 @@
 // Student: M00872915
 
 const express = require("express");
+const { MongoClient, ObjectId } = require("mongodb");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// The connection string is kept in an environment variable (set on Render),
+// so the database password is never written in the code on GitHub.
+const MONGODB_URI = process.env.MONGODB_URI;
+const DB_NAME = "afterschool";
+
+let db; // will hold the database once connected
 
 // ---------- MIDDLEWARE ----------
 
@@ -18,7 +26,34 @@ app.get("/", function (req, res) {
   res.send("After School Lessons API is running. Try /lessons");
 });
 
+// GET /lessons - returns all lessons as JSON
+app.get("/lessons", async function (req, res) {
+  try {
+    const lessons = await db.collection("lessons").find({}).toArray();
+    res.json(lessons);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ---------- START SERVER ----------
-app.listen(PORT, function () {
-  console.log("Server running on port " + PORT);
+// Connect to MongoDB Atlas first, then start listening for requests.
+async function start() {
+  if (!MONGODB_URI) {
+    console.error("MONGODB_URI is not set. Add it as an environment variable.");
+    process.exit(1);
+  }
+  const client = new MongoClient(MONGODB_URI);
+  await client.connect();
+  db = client.db(DB_NAME);
+  console.log("Connected to MongoDB Atlas");
+
+  app.listen(PORT, function () {
+    console.log("Server running on port " + PORT);
+  });
+}
+
+start().catch(function (err) {
+  console.error("Failed to start:", err);
+  process.exit(1);
 });
