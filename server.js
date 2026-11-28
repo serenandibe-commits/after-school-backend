@@ -19,6 +19,18 @@ let db; // will hold the database once connected
 // 1. Reads JSON sent in the body of POST and PUT requests into req.body
 app.use(express.json());
 
+// 2. CORS: lets my front-end (on GitHub Pages, a different website)
+//    call this server. Written by hand so no extra library is needed.
+app.use(function (req, res, next) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200); // browser "pre-flight" check before a PUT/POST
+  }
+  next();
+});
+
 // ---------- REST API ROUTES ----------
 
 // Home route, just to check the server is running
