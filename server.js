@@ -57,6 +57,11 @@ app.use("/images", function (req, res, next) {
   });
 });
 
+// Helper: check an id is a valid MongoDB ObjectId before using it
+function toObjectId(id) {
+  return ObjectId.isValid(id) ? new ObjectId(id) : null;
+}
+
 // ---------- REST API ROUTES ----------
 
 // Home route, just to check the server is running
@@ -69,6 +74,29 @@ app.get("/lessons", async function (req, res) {
   try {
     const lessons = await db.collection("lessons").find({}).toArray();
     res.json(lessons);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT /lessons/:id - updates ANY attribute of a lesson
+// e.g. body { "space": 3 } sets space to exactly 3 (not just +1 / -1)
+app.put("/lessons/:id", async function (req, res) {
+  try {
+    const id = toObjectId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid lesson id" });
+
+    const updates = req.body;
+    delete updates._id; // the id itself must never be changed
+
+    const result = await db
+      .collection("lessons")
+      .updateOne({ _id: id }, { $set: updates });
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: "Lesson not found" });
+    }
+    res.json({ message: "Lesson updated", updated: updates });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
