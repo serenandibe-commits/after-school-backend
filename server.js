@@ -129,6 +129,40 @@ app.post("/orders", async function (req, res) {
   }
 });
 
+// ---------- CHALLENGE TASKS ----------
+
+// CHALLENGE 1: GET /search?q=... - search on topic, location, price AND space
+// The search is done here in the back-end, the front-end just shows the results.
+app.get("/search", async function (req, res) {
+  try {
+    const q = (req.query.q || "").trim();
+    if (q === "") {
+      const all = await db.collection("lessons").find({}).toArray();
+      return res.json(all);
+    }
+
+    // escape special characters so e.g. "." or "+" are treated as normal text
+    const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    const results = await db
+      .collection("lessons")
+      .find({
+        $or: [
+          { topic: { $regex: safe, $options: "i" } }, // i = ignore upper/lower case
+          { location: { $regex: safe, $options: "i" } },
+          // price and space are numbers, so turn them into text first, then match
+          { $expr: { $regexMatch: { input: { $toString: "$price" }, regex: safe } } },
+          { $expr: { $regexMatch: { input: { $toString: "$space" }, regex: safe } } },
+        ],
+      })
+      .toArray();
+
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ---------- START SERVER ----------
 // Connect to MongoDB Atlas first, then start listening for requests.
 async function start() {
