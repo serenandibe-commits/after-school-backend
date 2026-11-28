@@ -205,13 +205,13 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/images/maths.png",
+          "raw": "{{baseUrl}}/images/fashion-design.png",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "images",
-            "maths.png"
+            "fashion-design.png"
           ]
         }
       }

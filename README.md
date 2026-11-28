@@ -1,4 +1,4 @@
-# After School Lessons - Back-End (Express.js)
+# Serena's Skill Studio - Back-End (Express.js)
 
 CST3144 Full Stack Development coursework - M00872915
 

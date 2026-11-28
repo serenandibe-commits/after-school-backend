@@ -1,4 +1,4 @@
-// CST3144 After School Lessons - Back-End (Express.js + native MongoDB driver)
+// CST3144 Serena's Skill Studio - Back-End (Express.js + native MongoDB driver)
 // Student: M00872915
 
 const express = require("express");
@@ -66,7 +66,7 @@ function toObjectId(id) {
 
 // Home route, just to check the server is running
 app.get("/", function (req, res) {
-  res.send("After School Lessons API is running. Try /lessons");
+  res.send("Serena's Skill Studio API is running. Try /lessons");
 });
 
 // GET /lessons - returns all lessons as JSON
