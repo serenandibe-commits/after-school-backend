@@ -1,0 +1,237 @@
+{
+  "info": {
+    "name": "CST3144 After School - M00872915",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://m00872915-after-school.onrender.com"
+    },
+    {
+      "key": "lessonId",
+      "value": "PASTE_A_LESSON_ID_HERE"
+    },
+    {
+      "key": "teacherId",
+      "value": "PASTE_A_TEACHER_ID_HERE"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET all lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lessons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. POST new order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Serena Ndibe\",\n  \"phone\": \"07123456789\",\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"spaces\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. PUT update lesson (set spaces to 3)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/lessons/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons",
+            "{{lessonId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"space\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. PUT update lesson (change price)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/lessons/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons",
+            "{{lessonId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 110\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Search lessons (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=hen",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "hen"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. GET all teachers (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. GET lessons by teacher (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers/{{teacherId}}/lessons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers",
+            "{{teacherId}}",
+            "lessons"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. GET enrolment for a lesson (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/enrolment/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "enrolment",
+            "{{lessonId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. GET image that exists",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/images/maths.png",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "images",
+            "maths.png"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. GET image that does NOT exist",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/images/unicorn.png",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "images",
+            "unicorn.png"
+          ]
+        }
+      }
+    }
+  ]
+}
