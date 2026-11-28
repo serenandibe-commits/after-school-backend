@@ -195,6 +195,34 @@ app.get("/teachers/:id/lessons", async function (req, res) {
   }
 });
 
+// CHALLENGE 3: GET /enrolment/:lessonid - how many spaces have been bought for a lesson
+app.get("/enrolment/:lessonid", async function (req, res) {
+  try {
+    const lessonId = req.params.lessonid;
+
+    // go through every order, look at each lesson inside it,
+    // keep only this lesson and add up the spaces bought
+    const result = await db
+      .collection("orders")
+      .aggregate([
+        { $unwind: "$lessons" },
+        { $match: { "lessons.lessonId": lessonId } },
+        { $group: { _id: null, total: { $sum: "$lessons.spaces" } } },
+      ])
+      .toArray();
+
+    const enrolment = result.length > 0 ? result[0].total : 0;
+    res.json({ lessonId: lessonId, enrolment: enrolment });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Any other route that does not exist
+app.use(function (req, res) {
+  res.status(404).json({ error: "Route not found" });
+});
+
 // ---------- START SERVER ----------
 // Connect to MongoDB Atlas first, then start listening for requests.
 async function start() {
