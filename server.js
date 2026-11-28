@@ -31,6 +31,17 @@ app.use(function (req, res, next) {
   next();
 });
 
+// 3. LOGGER middleware: prints every request to the server console
+//    (this is what shows up in the Render logs).
+app.use(function (req, res, next) {
+  const time = new Date().toISOString();
+  console.log(`[${time}] ${req.method} ${req.url}`);
+  if (req.method === "POST" || req.method === "PUT") {
+    console.log("   body:", JSON.stringify(req.body));
+  }
+  next(); // pass the request on to the next middleware / route
+});
+
 // ---------- REST API ROUTES ----------
 
 // Home route, just to check the server is running
