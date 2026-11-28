@@ -74,6 +74,33 @@ app.get("/lessons", async function (req, res) {
   }
 });
 
+// POST /orders - saves a new order in the "orders" collection
+// body: { name, phone, lessons: [ { lessonId, spaces } ] }
+app.post("/orders", async function (req, res) {
+  try {
+    const { name, phone, lessons } = req.body;
+
+    // basic checks on the server side too
+    if (!name || !phone || !Array.isArray(lessons) || lessons.length === 0) {
+      return res.status(400).json({ error: "Name, phone and lessons are required" });
+    }
+
+    const order = {
+      name: name,
+      phone: phone,
+      lessonIDs: lessons.map((l) => l.lessonId), // list of lesson ids in the order
+      lessons: lessons.map((l) => ({ lessonId: l.lessonId, spaces: Number(l.spaces) })),
+      numberOfSpaces: lessons.reduce((total, l) => total + Number(l.spaces), 0),
+      createdAt: new Date(),
+    };
+
+    const result = await db.collection("orders").insertOne(order);
+    res.status(201).json({ message: "Order saved", orderId: result.insertedId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ---------- START SERVER ----------
 // Connect to MongoDB Atlas first, then start listening for requests.
 async function start() {
