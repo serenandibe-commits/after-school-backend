@@ -21,6 +21,15 @@ app.use(function (req, res, next) {
   next();
 });
 
+app.use(function (req, res, next) {
+  const time = new Date().toISOString();
+  console.log(`[${time}] ${req.method} ${req.url}`);
+  if (req.method === "POST" || req.method === "PUT") {
+    console.log("   body:", JSON.stringify(req.body));
+  }
+  next();
+});
+
 app.get("/", function (req, res) {
   res.send("Serena's Skill Studio API is running. Try /lessons");
 });
