@@ -103,6 +103,27 @@ app.post("/orders", async function (req, res) {
   }
 });
 
+app.get("/search", async function (req, res) {
+  try {
+    const searchText = (req.query.q || "").toLowerCase();
+
+    const lessons = await db.collection("lessons").find({}).toArray();
+
+    const results = lessons.filter(function (lesson) {
+      return (
+        lesson.topic.toLowerCase().includes(searchText) ||
+        lesson.location.toLowerCase().includes(searchText) ||
+        String(lesson.price).includes(searchText) ||
+        String(lesson.space).includes(searchText)
+      );
+    });
+
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error("MONGODB_URI is not set. Add it as an environment variable.");
