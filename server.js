@@ -1,4 +1,6 @@
 const express = require("express");
+const path = require("path");
+const fs = require("fs");
 const { MongoClient, ObjectId } = require("mongodb");
 
 const app = express();
@@ -28,6 +30,16 @@ app.use(function (req, res, next) {
     console.log("   body:", JSON.stringify(req.body));
   }
   next();
+});
+
+app.use("/images", function (req, res, next) {
+  const filePath = path.join(__dirname, "images", req.path);
+  fs.stat(filePath, function (err, fileInfo) {
+    if (err || !fileInfo.isFile()) {
+      return res.status(404).json({ error: "Image not found: " + req.path });
+    }
+    res.sendFile(filePath);
+  });
 });
 
 app.get("/", function (req, res) {
