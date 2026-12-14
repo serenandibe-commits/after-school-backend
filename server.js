@@ -42,6 +42,10 @@ app.use("/images", function (req, res, next) {
   });
 });
 
+function toObjectId(id) {
+  return ObjectId.isValid(id) ? new ObjectId(id) : null;
+}
+
 app.get("/", function (req, res) {
   res.send("Serena's Skill Studio API is running. Try /lessons");
 });
@@ -50,6 +54,27 @@ app.get("/lessons", async function (req, res) {
   try {
     const lessons = await db.collection("lessons").find({}).toArray();
     res.json(lessons);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put("/lessons/:id", async function (req, res) {
+  try {
+    const id = toObjectId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid lesson id" });
+
+    const updates = req.body;
+    delete updates._id;
+
+    const result = await db
+      .collection("lessons")
+      .updateOne({ _id: id }, { $set: updates });
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: "Lesson not found" });
+    }
+    res.json({ message: "Lesson updated", updated: updates });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
