@@ -124,6 +124,34 @@ app.get("/search", async function (req, res) {
   }
 });
 
+app.get("/teachers", async function (req, res) {
+  try {
+    const teachers = await db.collection("teachers").find({}).toArray();
+    res.json(teachers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/teachers/:id/lessons", async function (req, res) {
+  try {
+    const id = toObjectId(req.params.id);
+    if (!id) return res.status(400).json({ error: "Invalid teacher id" });
+
+    const teacher = await db.collection("teachers").findOne({ _id: id });
+    if (!teacher) return res.status(404).json({ error: "Teacher not found" });
+
+    const lessons = await db
+      .collection("lessons")
+      .find({ _id: { $in: teacher.lessonIds } })
+      .toArray();
+
+    res.json(lessons);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error("MONGODB_URI is not set. Add it as an environment variable.");
