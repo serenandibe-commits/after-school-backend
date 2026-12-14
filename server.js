@@ -55,6 +55,29 @@ app.get("/lessons", async function (req, res) {
   }
 });
 
+app.post("/orders", async function (req, res) {
+  try {
+    const { name, phone, lessons } = req.body;
+
+    if (!name || !phone || !Array.isArray(lessons) || lessons.length === 0) {
+      return res.status(400).json({ error: "Name, phone and lessons are required" });
+    }
+
+    const order = {
+      name: name,
+      phone: phone,
+      lessonIDs: lessons.map((l) => l.lessonId),
+      lessons: lessons,
+      numberOfSpaces: lessons.reduce((total, l) => total + l.spaces, 0),
+    };
+
+    const result = await db.collection("orders").insertOne(order);
+    res.status(201).json({ message: "Order saved", orderId: result.insertedId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error("MONGODB_URI is not set. Add it as an environment variable.");
