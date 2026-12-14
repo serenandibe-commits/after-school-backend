@@ -152,6 +152,31 @@ app.get("/teachers/:id/lessons", async function (req, res) {
   }
 });
 
+app.get("/enrolment/:lessonid", async function (req, res) {
+  try {
+    const lessonId = req.params.lessonid;
+
+    const orders = await db.collection("orders").find({}).toArray();
+
+    let total = 0;
+    orders.forEach(function (order) {
+      order.lessons.forEach(function (item) {
+        if (item.lessonId === lessonId) {
+          total = total + item.spaces;
+        }
+      });
+    });
+
+    res.json({ lessonId: lessonId, enrolment: total });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.use(function (req, res) {
+  res.status(404).json({ error: "Route not found" });
+});
+
 async function start() {
   if (!MONGODB_URI) {
     console.error("MONGODB_URI is not set. Add it as an environment variable.");
