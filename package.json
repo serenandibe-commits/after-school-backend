@@ -1,0 +1,18 @@
+{
+  "name": "after-school-backend",
+  "version": "1.0.0",
+  "description": "CST3144 coursework back-end - Express.js REST API with MongoDB Atlas (M00872915)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "export": "node export.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}
